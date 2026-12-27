@@ -1,6 +1,6 @@
 {
   "name": "@thingsinc/treejs",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "Build a tree from flat rows, then search, walk and edit it.",
   "keywords": [
     "hierarchy",
