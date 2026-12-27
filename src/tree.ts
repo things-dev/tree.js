@@ -43,7 +43,7 @@ export class Tree<T extends Data> {
   }
 
   find(fn: (node: Node<T>) => boolean): Node<T> | undefined {
-    let targetNode: Node<T> | undefined = undefined;
+    let targetNode: Node<T> | undefined;
     this.root.move((node) => {
       if (fn(node)) {
         targetNode = node;

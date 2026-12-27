@@ -1,16 +1,12 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.4.1/schema.json",
-  "files": {
-    "ignore": ["dist"]
-  },
-  "organizeImports": {
-    "enabled": true
-  },
-  "linter": {
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
     "enabled": true,
-    "rules": {
-      "recommended": true
-    }
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!dist"]
   },
   "formatter": {
     "indentStyle": "space",

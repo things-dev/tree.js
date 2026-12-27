@@ -1,6 +1,5 @@
-import { treeMap } from "./tree.factory";
-
 import type { Data, TreeType } from "./tree";
+import { treeMap } from "./tree.factory";
 
 export class Node<T extends Data> {
   level: number; // root is 0

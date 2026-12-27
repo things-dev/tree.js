@@ -24,29 +24,28 @@
     "src"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun run build:cjs && bun run build:esm",
-    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "build": "rm -rf dist && bun run build:esm && bun run build:cjs",
+    "build:cjs": "tsc -p tsconfig.cjs.json && echo '{ \"type\": \"commonjs\" }' > dist/cjs/package.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "check": "bun run typecheck && biome check ./src",
-    "check:fix": "biome check ./src",
-    "format": "biome format ./src --write",
-    "lint": "biome lint ./src",
-    "lint:fix": "biome lint --apply-unsafe ./src",
+    "check": "bun run typecheck && biome check",
+    "check:fix": "biome check --write",
+    "check:package": "node scripts/check-package.mjs",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "lint:fix": "biome lint --write --unsafe",
     "release": "np --no-tests",
-    "typecheck": "bun run typecheck:esm && bun run typecheck:cjs",
-    "typecheck:cjs": "tsc --pretty --noEmit -p tsconfig.cjs.json",
-    "typecheck:esm": "tsc --pretty --noEmit -p tsconfig.esm.json"
+    "typecheck": "tsc"
   },
   "dependencies": {
-    "uuid": "^14.0.0"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.6.4",
-    "@types/bun": "^1.0.12",
-    "lefthook": "^1.6.8",
-    "np": "^10.0.2",
-    "sort-package-json": "^2.10.0",
-    "typescript": "^5.4.4"
+    "@biomejs/biome": "^2.6.12",
+    "@types/bun": "^1.5.0",
+    "lefthook": "^2.3.3",
+    "np": "^12.1.1",
+    "sort-package-json": "^4.2.1",
+    "typescript": "^7.1.2"
   },
   "publishConfig": {
     "access": "public"
