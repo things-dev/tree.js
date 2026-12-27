@@ -1,29 +1,22 @@
-import { Node } from "./node";
-export type Data = {
-    [key: string]: unknown;
-};
-export type NodeParam<T extends Data> = {
-    level: number;
-    data: T;
-    parentKey: string | null;
-    children: NodeParam<T>[];
-};
+import type { Node } from "./node.js";
+import type { Data, NodeInput } from "./types.js";
 export type TreeType<T extends Data> = Tree<T>;
 export declare class Tree<T extends Data> {
-    #private;
+    /** Unique id of this tree. */
     treeId: string;
     root: Node<T>;
     constructor({ nodes, key, childKey, }: {
-        nodes: {
-            level: number;
-            data: T;
-        }[];
+        nodes: NodeInput<T>[];
         key: string;
         childKey: string;
     });
+    /** Returns the first matching node, parents before children. */
     find(fn: (node: Node<T>) => boolean): Node<T> | undefined;
+    /** Same as `find`, but throws if nothing matches. */
     findOrThrow(fn: (node: Node<T>) => boolean): Node<T>;
+    /** Returns every matching node, parents before children. */
     findMany(fn: (node: Node<T>) => boolean): Node<T>[];
+    /** Returns every node as a flat array, parents before children. */
     flat(): Node<T>[];
 }
 //# sourceMappingURL=tree.d.ts.map

@@ -1,114 +1,106 @@
-import { treeMap } from "./tree.factory";
 export class Node {
+    /** Depth in the tree. The root is `0`. */
     level;
+    /** Key of the parent node, or `null` for the root. */
     parentKey;
-    children;
+    children = [];
     data;
-    isRoot;
-    isLeaf;
-    hasParent;
-    hasChildren;
-    #treeId;
-    #ancestorPath;
+    // Private fields keep these back references out of JSON.stringify and loops.
+    #tree;
+    #parent;
     #key;
-    #childKey;
-    constructor({ treeId, ancestorPath, key, childKey, level, parentKey, children, data, }) {
-        this.level = level;
-        this.parentKey = parentKey;
-        this.children = children;
+    constructor({ tree, parent, key, data, }) {
+        this.level = parent ? parent.level + 1 : 0;
+        this.parentKey = parent ? parent.data[key] : null;
         this.data = data;
-        this.isRoot = !this.parentKey;
-        this.isLeaf = this.children.length === 0;
-        this.hasParent = !this.isRoot;
-        this.hasChildren = !this.isLeaf;
-        this.#treeId = treeId;
-        this.#ancestorPath = ancestorPath;
+        this.#tree = tree;
+        this.#parent = parent;
         this.#key = key;
-        this.#childKey = childKey;
     }
+    get isRoot() {
+        return this.#parent === undefined;
+    }
+    get hasParent() {
+        return !this.isRoot;
+    }
+    get isLeaf() {
+        return this.children.length === 0;
+    }
+    get hasChildren() {
+        return !this.isLeaf;
+    }
+    /**
+     * Visits this node and its descendants, parents before children.
+     * Return `false` from `fn` to stop the whole traversal.
+     *
+     * @returns `false` if the traversal was stopped, otherwise `true`.
+     */
     move(fn) {
-        const isContinue = !!fn(this);
-        for (const child of this.children) {
-            const isChildContinue = child.move(fn);
-            if (!isChildContinue) {
+        // An explicit stack, so that a very deep tree does not overflow the call stack.
+        const stack = [this];
+        for (let node = stack.pop(); node; node = stack.pop()) {
+            if (!fn(node)) {
                 return false;
             }
-        }
-        if (!isContinue) {
-            return false;
+            for (const child of [...node.children].reverse()) {
+                stack.push(child);
+            }
         }
         return true;
     }
+    /** Returns every matching node below this one. This node itself is not tested. */
     findDescendantNodes(fn) {
         const results = [];
-        for (const child of this.children) {
-            const isContinue = fn(child);
-            if (isContinue) {
-                results.push(child);
+        this.move((node) => {
+            if (node !== this && fn(node)) {
+                results.push(node);
             }
-            const childDescendants = child.findDescendantNodes(fn);
-            results.push(...childDescendants);
-        }
+            return true;
+        });
         return results;
     }
+    /** Returns every matching ancestor, from the parent up to the root. */
     findParentNodes(fn) {
-        const parentNodes = [];
-        let parentNode = this.getParentNode();
-        while (parentNode) {
-            const isContinue = fn(parentNode);
-            if (isContinue) {
-                parentNodes.push(parentNode);
-            }
-            parentNode = parentNode.getParentNode();
-        }
-        return parentNodes;
+        return this.getAncestorNodes().reverse().filter(fn);
     }
+    /** Appends a child to this node and returns the child. */
     addChild({ data }) {
-        const newChildNode = new Node({
-            treeId: this.#treeId,
-            ancestorPath: `${this.#ancestorPath}/${data[this.#key]}`,
+        const child = new Node({
+            tree: this.#tree,
+            parent: this,
             key: this.#key,
-            childKey: this.#childKey,
-            level: this.level + 1,
-            parentKey: this.data[this.#key],
-            children: [],
             data,
         });
-        this.children.push(newChildNode);
-        return newChildNode;
+        this.children.push(child);
+        return child;
     }
+    /** Removes this node, and everything below it, from its parent. Does nothing on the root. */
     drop() {
-        const parentNode = this.getParentNode();
-        if (parentNode) {
-            const index = parentNode.children.indexOf(this);
-            parentNode.children.splice(index, 1);
+        const siblings = this.#parent?.children ?? [];
+        const index = siblings.indexOf(this);
+        if (index !== -1) {
+            siblings.splice(index, 1);
         }
     }
     getParentNode() {
-        const tree = this.getTree();
-        const parentNode = tree.find((node) => node.data[this.#key] === this.parentKey &&
-            this.#ancestorPath.includes(node.#ancestorPath));
-        return parentNode;
+        return this.#parent;
     }
+    /** Returns all ancestors, from the root down to the parent. */
     getAncestorNodes() {
         const ancestors = [];
-        let ancestor = this.getParentNode();
-        while (ancestor) {
-            ancestors.unshift(ancestor);
-            ancestor = ancestor.getParentNode();
+        for (let node = this.#parent; node; node = node.#parent) {
+            ancestors.push(node);
         }
-        return ancestors;
+        return ancestors.reverse();
     }
+    /** Joins `data[key]` of every node from the root to this one with `/`. */
     getPath(key) {
-        const ancestors = this.getAncestorNodes();
-        return `${ancestors.map((ancestor) => ancestor.data[key]).join("/")}/${this.data[key]}`;
+        return [...this.getAncestorNodes(), this]
+            .map((node) => node.data[key])
+            .join("/");
     }
     getTree() {
-        if (treeMap.size === 0) {
-            throw new Error("If you do not create a tree instance via TreeFactory, you cannot reference it from the getTree function of a Node instance. if you do not use TreeFactory, manage references to the tree instance on your own.");
-        }
-        const tree = treeMap.get(this.#treeId);
-        return tree;
+        return this.#tree;
     }
 }
 //# sourceMappingURL=node.js.map

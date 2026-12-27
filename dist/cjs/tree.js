@@ -1,52 +1,40 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Tree = void 0;
-const uuid_1 = require("uuid");
-const node_1 = require("./node");
+const build_root_js_1 = require("./build-root.js");
 class Tree {
+    /** Unique id of this tree. */
     treeId;
     root;
     constructor({ nodes, key, childKey, }) {
-        this.treeId = (0, uuid_1.v4)();
-        const nodeParam = this.#buildParams({
-            nodes,
-            key,
-            childKey,
-        });
-        this.root = this.#parse({
-            key,
-            childKey,
-            nodeParam,
-        });
+        this.treeId = createId();
+        this.root = (0, build_root_js_1.buildRoot)({ tree: this, nodes, key, childKey });
     }
+    /** Returns the first matching node, parents before children. */
     find(fn) {
-        let targetNode = undefined;
+        let found;
         this.root.move((node) => {
             if (fn(node)) {
-                targetNode = node;
+                found = node;
                 return false;
             }
             return true;
         });
-        return targetNode;
+        return found;
     }
+    /** Same as `find`, but throws if nothing matches. */
     findOrThrow(fn) {
-        const targetNode = this.find(fn);
-        if (!targetNode) {
+        const node = this.find(fn);
+        if (!node) {
             throw new Error("Target node not found");
         }
-        return targetNode;
+        return node;
     }
+    /** Returns every matching node, parents before children. */
     findMany(fn) {
-        const targetNodes = [];
-        this.root.move((node) => {
-            if (fn(node)) {
-                targetNodes.push(node);
-            }
-            return true;
-        });
-        return targetNodes;
+        return this.flat().filter(fn);
     }
+    /** Returns every node as a flat array, parents before children. */
     flat() {
         const nodes = [];
         this.root.move((node) => {
@@ -55,66 +43,11 @@ class Tree {
         });
         return nodes;
     }
-    #buildParams({ nodes, key, childKey, }) {
-        const nodeParams = nodes.map((node) => ({
-            ...node,
-            children: [],
-        }));
-        const nodeMap = new Map();
-        const rootNode = nodeParams.find((node) => node.level === 0);
-        if (!rootNode) {
-            throw new Error("Level 0 root node not found");
-        }
-        for (const node of nodeParams) {
-            nodeMap.set(node.data[key], {
-                ...node,
-                children: [],
-                parentKey: null,
-            });
-        }
-        for (const node of nodeParams) {
-            if (node.data[childKey]) {
-                const parent = nodeMap.get(node.data[key]);
-                if (!parent) {
-                    throw new Error("Parent node not found");
-                }
-                const child = nodeMap.get(node.data[childKey]);
-                if (!child) {
-                    throw new Error("Child node not found");
-                }
-                parent?.children.push({
-                    ...child,
-                    parentKey: parent.data[key],
-                });
-            }
-        }
-        const root = nodeMap.get(rootNode?.data[key]);
-        for (const node of nodeParams) {
-            delete node.data[childKey];
-        }
-        return root;
-    }
-    #parse({ key, childKey, nodeParam, ancestorPath, }) {
-        const path = ancestorPath === undefined
-            ? nodeParam.data[key]
-            : ancestorPath;
-        const node = new node_1.Node({
-            treeId: this.treeId,
-            ancestorPath: path,
-            key,
-            childKey,
-            level: nodeParam.level,
-            parentKey: nodeParam.parentKey,
-            children: nodeParam.children.map((childNodeModel) => this.#parse({
-                key,
-                childKey,
-                nodeParam: childNodeModel,
-                ancestorPath: `${path}/${childNodeModel.data[key]}`,
-            })),
-            data: nodeParam.data,
-        });
-        return node;
-    }
 }
 exports.Tree = Tree;
+// Not crypto.randomUUID, which browsers only expose on HTTPS pages.
+function createId() {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 //# sourceMappingURL=tree.js.map
