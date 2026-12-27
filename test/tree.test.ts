@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { byId, createTree, type ItemTree, ids } from "./fixtures";
+
+import { byId, createTree, ids, type ItemTree } from "./fixtures";
 
 let tree: ItemTree;
 

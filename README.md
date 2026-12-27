@@ -168,8 +168,10 @@ You need [Bun](https://bun.sh/). The version is in `.tool-versions`, so [asdf](h
 
 ```shell
 bun install
-bun test        # run the tests
-bun run check   # type check, lint and format check
+bun test    # run the tests
+bun check   # check types
+bun lint    # find problems
+bun fmt     # format the code
 ```
 
 <details>

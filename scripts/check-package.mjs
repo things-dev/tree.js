@@ -2,6 +2,7 @@
 // to catch broken `exports` or import paths that the bun tests cannot see.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+
 import * as esm from "@thingsinc/treejs";
 
 const cjs = createRequire(import.meta.url)("@thingsinc/treejs");

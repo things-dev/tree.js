@@ -1,17 +1,16 @@
 # https://lefthook.dev/configuration/
 
 pre-commit:
+  piped: true
   jobs:
-    - name: biome
-      glob: "*.{js,ts,cjs,mjs,json,jsonc,md}"
-      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    - run: bun lint --staged --fix
+      glob: "*.{js,mjs,cjs,ts}"
       stage_fixed: true
-    - name: sort-package-json
-      glob: "package.json"
-      run: bunx sort-package-json
-      stage_fixed: true
+    - run: bun fmt --staged
 
 pre-push:
   jobs:
-    - run: bun run check
+    - run: bun check
+    - run: bun lint --max-warnings 0
+    - run: bun fmt --check
     - run: bun test

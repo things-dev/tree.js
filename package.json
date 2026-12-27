@@ -3,21 +3,31 @@
   "version": "0.2.6",
   "description": "Build a tree from flat rows, then search, walk and edit it.",
   "keywords": [
-    "tree",
-    "treemodel",
+    "hierarchy",
     "javascript",
     "node",
-    "hierarchy",
-    "structure"
+    "structure",
+    "tree",
+    "treemodel"
   ],
+  "license": "MIT",
+  "author": "Yuki Shimizu",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/things-dev/tree.js.git"
   },
-  "license": "MIT",
-  "author": "Yuki Shimizu",
-  "sideEffects": false,
+  "files": [
+    "dist",
+    "package.json",
+    "LICENSE",
+    "README.md",
+    "src"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
   "exports": {
     ".": {
       "import": {
@@ -31,38 +41,20 @@
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/cjs/index.js",
-  "module": "./dist/esm/index.js",
-  "types": "./dist/cjs/index.d.ts",
-  "files": [
-    "dist",
-    "package.json",
-    "LICENSE",
-    "README.md",
-    "src"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rm -rf dist && bun run build:esm && bun run build:cjs",
     "build:cjs": "tsc -p tsconfig.cjs.json && echo '{ \"type\": \"commonjs\" }' > dist/cjs/package.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "check": "bun run typecheck && biome check",
-    "check:fix": "biome check --write",
     "check:package": "node scripts/check-package.mjs",
-    "format": "biome format --write",
-    "lint": "biome lint",
-    "lint:fix": "biome lint --write --unsafe",
-    "release": "np --no-tests",
-    "typecheck": "tsc"
+    "release": "np --no-tests"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.12",
     "@types/bun": "^1.5.0",
     "lefthook": "^2.3.3",
     "np": "^12.1.1",
-    "sort-package-json": "^4.2.1",
     "typescript": "^7.1.2"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

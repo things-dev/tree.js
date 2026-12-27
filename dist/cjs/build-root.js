@@ -26,7 +26,7 @@ function buildRoot({ tree, nodes, key, childKey, }) {
     const dataOf = (nodeKey) => {
         const data = dataByKey.get(nodeKey);
         if (!data) {
-            throw new Error(`Child node not found: ${nodeKey}`);
+            throw new Error(`Child node not found: ${String(nodeKey)}`);
         }
         return data;
     };
@@ -46,7 +46,7 @@ function buildRoot({ tree, nodes, key, childKey, }) {
         keysOnPath.add(node.data[key]);
         for (const nodeKey of childKeysByKey.get(node.data[key]) ?? []) {
             if (keysOnPath.has(nodeKey)) {
-                throw new Error(`Circular reference detected: ${nodeKey}`);
+                throw new Error(`Circular reference detected: ${String(nodeKey)}`);
             }
             stack.push(node.addChild({ data: dataOf(nodeKey) }));
         }
