@@ -9,11 +9,11 @@ export class Node<T extends Data> {
   children: Node<T>[] = [];
   data: T;
   isRoot: boolean;
+  /** Kept up to date by `addChild` and `drop`. */
+  isLeaf = true;
   hasParent: boolean;
-  /** Always follows `children`. */
-  declare readonly isLeaf: boolean;
-  /** Always follows `children`. */
-  declare readonly hasChildren: boolean;
+  /** Kept up to date by `addChild` and `drop`. */
+  hasChildren = false;
 
   // Private fields keep these back references out of JSON.stringify and loops.
   #tree: Tree<T>;
@@ -24,26 +24,18 @@ export class Node<T extends Data> {
     tree,
     parent,
     key,
-    level,
     data,
   }: {
     tree: Tree<T>;
     parent?: Node<T>;
     key: string;
-    level: number;
     data: T;
   }) {
-    this.level = level;
+    this.level = parent ? parent.level + 1 : 0;
     this.parentKey = parent ? (parent.data[key] as string) : null;
     this.data = data;
     this.isRoot = parent === undefined;
     this.hasParent = !this.isRoot;
-    // Defined on the instance, not as class getters, so that they are included
-    // in JSON.stringify(node) and { ...node }.
-    Object.defineProperties(this, {
-      isLeaf: { enumerable: true, get: () => this.children.length === 0 },
-      hasChildren: { enumerable: true, get: () => this.children.length > 0 },
-    });
 
     this.#tree = tree;
     this.#parent = parent;
@@ -93,19 +85,20 @@ export class Node<T extends Data> {
       tree: this.#tree,
       parent: this,
       key: this.#key,
-      level: this.level + 1,
       data,
     });
     this.children.push(child);
+    this.#updateChildFlags();
     return child;
   }
 
   /** Removes this node, and everything below it, from its parent. Does nothing on the root. */
   drop(): void {
-    const siblings = this.#parent?.children ?? [];
-    const index = siblings.indexOf(this);
-    if (index !== -1) {
-      siblings.splice(index, 1);
+    const parent = this.#parent;
+    const index = parent?.children.indexOf(this) ?? -1;
+    if (parent && index !== -1) {
+      parent.children.splice(index, 1);
+      parent.#updateChildFlags();
     }
   }
 
@@ -131,5 +124,10 @@ export class Node<T extends Data> {
 
   getTree(): Tree<T> {
     return this.#tree;
+  }
+
+  #updateChildFlags(): void {
+    this.hasChildren = this.children.length > 0;
+    this.isLeaf = !this.hasChildren;
   }
 }

@@ -6,23 +6,21 @@ export class Node {
     children = [];
     data;
     isRoot;
+    /** Kept up to date by `addChild` and `drop`. */
+    isLeaf = true;
     hasParent;
+    /** Kept up to date by `addChild` and `drop`. */
+    hasChildren = false;
     // Private fields keep these back references out of JSON.stringify and loops.
     #tree;
     #parent;
     #key;
-    constructor({ tree, parent, key, level, data, }) {
-        this.level = level;
+    constructor({ tree, parent, key, data, }) {
+        this.level = parent ? parent.level + 1 : 0;
         this.parentKey = parent ? parent.data[key] : null;
         this.data = data;
         this.isRoot = parent === undefined;
         this.hasParent = !this.isRoot;
-        // Defined on the instance, not as class getters, so that they are included
-        // in JSON.stringify(node) and { ...node }.
-        Object.defineProperties(this, {
-            isLeaf: { enumerable: true, get: () => this.children.length === 0 },
-            hasChildren: { enumerable: true, get: () => this.children.length > 0 },
-        });
         this.#tree = tree;
         this.#parent = parent;
         this.#key = key;
@@ -67,18 +65,19 @@ export class Node {
             tree: this.#tree,
             parent: this,
             key: this.#key,
-            level: this.level + 1,
             data,
         });
         this.children.push(child);
+        this.#updateChildFlags();
         return child;
     }
     /** Removes this node, and everything below it, from its parent. Does nothing on the root. */
     drop() {
-        const siblings = this.#parent?.children ?? [];
-        const index = siblings.indexOf(this);
-        if (index !== -1) {
-            siblings.splice(index, 1);
+        const parent = this.#parent;
+        const index = parent?.children.indexOf(this) ?? -1;
+        if (parent && index !== -1) {
+            parent.children.splice(index, 1);
+            parent.#updateChildFlags();
         }
     }
     getParentNode() {
@@ -100,6 +99,10 @@ export class Node {
     }
     getTree() {
         return this.#tree;
+    }
+    #updateChildFlags() {
+        this.hasChildren = this.children.length > 0;
+        this.isLeaf = !this.hasChildren;
     }
 }
 //# sourceMappingURL=node.js.map

@@ -39,6 +39,8 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./dist/cjs": "./dist/cjs/index.js",
+    "./dist/esm": "./dist/esm/index.js",
     "./dist/*.js": "./dist/*.js",
     "./dist/*": "./dist/*.js",
     "./package.json": "./package.json"

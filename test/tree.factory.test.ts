@@ -82,6 +82,25 @@ describe("TreeFactory.create", () => {
     ).toBe(6);
   });
 
+  test("accepts a key that is only known as a string", () => {
+    const key: string = "id";
+    const tree = TreeFactory.create({
+      nodes: [row(0, "root")],
+      key,
+      childKey: "childId",
+    });
+
+    expect(tree.root.getPath("id")).toBe("root");
+  });
+
+  test("uses the data of the last row when rows of a node differ", () => {
+    const [first, second] = [row(0, "root", "a"), row(0, "root", "b")];
+    second.data.name = "last";
+    const tree = createTree([first, second, row(1, "a"), row(1, "b")]);
+
+    expect(tree.root.data.name).toBe("last");
+  });
+
   test("ignores rows that are not reachable from the root", () => {
     const tree = createTree([...rows(), row(1, "orphan")]);
 
@@ -122,11 +141,10 @@ describe("TreeFactory.create", () => {
     expect(tree.findOrThrow((node) => node.isLeaf).level).toBe(depth - 1);
   });
 
-  test("rejects keys that do not exist in data at compile time", () => {
+  test("throws when key does not exist in data", () => {
     expect(() =>
       TreeFactory.create({
         nodes: rows(),
-        // @ts-expect-error "nope" is not a property of data
         key: "nope",
         childKey: "childId",
       }),

@@ -47,7 +47,8 @@ export function buildRoot<T extends Data>({
     childKeys.forEach(rowOf);
   }
 
-  const root = new Node<T>({ tree, key, ...rowOf(rootRow.data[key]) });
+  const { data: rootData } = rowOf(rootRow.data[key]);
+  const root = new Node<T>({ tree, key, data: rootData });
   const stack = [{ node: root, depth: 0 }];
   // Keys from the root to the current node, to detect circular references.
   const path: unknown[] = [];
@@ -64,8 +65,9 @@ export function buildRoot<T extends Data>({
       if (keysOnPath.has(nodeKey)) {
         throw new Error(`Circular reference detected: ${String(nodeKey)}`);
       }
-      const node = new Node<T>({ tree, parent, key, ...rowOf(nodeKey) });
-      parent.children.push(node);
+      const { level, data } = rowOf(nodeKey);
+      const node = parent.addChild({ data });
+      node.level = level;
       stack.push({ node, depth: depth + 1 });
     }
   }

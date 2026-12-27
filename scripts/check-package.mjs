@@ -5,7 +5,14 @@ import { createRequire } from "node:module";
 
 import * as esm from "@thingsinc/treejs";
 
-const cjs = createRequire(import.meta.url)("@thingsinc/treejs");
+const require = createRequire(import.meta.url);
+const cjs = require("@thingsinc/treejs");
+
+// Direct imports of dist worked before `exports` was added, so keep them working.
+for (const path of ["cjs", "cjs/index", "cjs/index.js", "cjs/node"]) {
+  require(`@thingsinc/treejs/dist/${path}`);
+}
+await import("@thingsinc/treejs/dist/esm");
 
 for (const [format, { TreeFactory }] of Object.entries({ esm, cjs })) {
   const tree = TreeFactory.create({

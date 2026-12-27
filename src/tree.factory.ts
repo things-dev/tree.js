@@ -17,7 +17,7 @@ export const TreeFactory = {
   }: {
     nodes: NodeInput<T>[];
     /** Property that identifies a node. */
-    key: Exclude<keyof T, K> & string;
+    key: string;
     /** Property that points to the key of a child. It is removed from `data`. */
     childKey: K;
   }): Tree<Omit<T, K>> {

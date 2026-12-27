@@ -116,14 +116,14 @@ Nodes are always visited parents first, then children in order.
 
 **Properties**
 
-| Member                   | Description                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| `data`                   | Your data, without `childKey`.                                                  |
-| `level`                  | The `level` of the row. Nodes added with `addChild` get the parent's level + 1. |
-| `parentKey`              | Key of the parent, or `null` for the root.                                      |
-| `children`               | Child nodes.                                                                    |
-| `isRoot` / `hasParent`   | Whether the node is the root, or has a parent.                                  |
-| `isLeaf` / `hasChildren` | Whether the node has no children, or has some. Always up to date.               |
+| Member                   | Description                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `data`                   | Your data, without `childKey`.                                                   |
+| `level`                  | The `level` of the row. Nodes added with `addChild` get the parent's level + 1.  |
+| `parentKey`              | Key of the parent, or `null` for the root.                                       |
+| `children`               | Child nodes.                                                                     |
+| `isRoot` / `hasParent`   | Whether the node is the root, or has a parent.                                   |
+| `isLeaf` / `hasChildren` | Whether the node has no children, or has some. Updated by `addChild` and `drop`. |
 
 **Look up**
 

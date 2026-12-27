@@ -9,16 +9,15 @@ export declare class Node<T extends Data> {
     children: Node<T>[];
     data: T;
     isRoot: boolean;
+    /** Kept up to date by `addChild` and `drop`. */
+    isLeaf: boolean;
     hasParent: boolean;
-    /** Always follows `children`. */
-    readonly isLeaf: boolean;
-    /** Always follows `children`. */
-    readonly hasChildren: boolean;
-    constructor({ tree, parent, key, level, data, }: {
+    /** Kept up to date by `addChild` and `drop`. */
+    hasChildren: boolean;
+    constructor({ tree, parent, key, data, }: {
         tree: Tree<T>;
         parent?: Node<T>;
         key: string;
-        level: number;
         data: T;
     });
     /**

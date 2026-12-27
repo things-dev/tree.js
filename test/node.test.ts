@@ -60,6 +60,16 @@ describe("Node properties", () => {
       hasChildren: true,
     });
     expect({ ...get("b1") }).toEqual(leaf);
+    expect(Object.keys(get("b1"))).toEqual([
+      "level",
+      "parentKey",
+      "children",
+      "data",
+      "isRoot",
+      "isLeaf",
+      "hasParent",
+      "hasChildren",
+    ]);
   });
 });
 
