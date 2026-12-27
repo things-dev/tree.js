@@ -1,3 +1,4 @@
-export { Node } from "./node";
-export { type NodeParam, Tree, type TreeType } from "./tree";
-export { TreeFactory, treeMap } from "./tree.factory";
+export { Node } from "./node.js";
+export { TreeFactory, treeMap } from "./tree.factory.js";
+export { Tree, type TreeType } from "./tree.js";
+export type { Data, NodeInput, NodeParam } from "./types.js";
