@@ -8,16 +8,19 @@ export declare class Node<T extends Data> {
     parentKey: string | null;
     children: Node<T>[];
     data: T;
-    constructor({ tree, parent, key, data, }: {
+    isRoot: boolean;
+    hasParent: boolean;
+    /** Always follows `children`. */
+    readonly isLeaf: boolean;
+    /** Always follows `children`. */
+    readonly hasChildren: boolean;
+    constructor({ tree, parent, key, level, data, }: {
         tree: Tree<T>;
         parent?: Node<T>;
         key: string;
+        level: number;
         data: T;
     });
-    get isRoot(): boolean;
-    get hasParent(): boolean;
-    get isLeaf(): boolean;
-    get hasChildren(): boolean;
     /**
      * Visits this node and its descendants, parents before children.
      * Return `false` from `fn` to stop the whole traversal.

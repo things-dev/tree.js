@@ -70,7 +70,16 @@ describe("TreeFactory.create", () => {
       "root/a/shared/leaf",
       "root/shared/leaf",
     ]);
-    expect(leaves.map((node) => node.level)).toEqual([3, 2]);
+  });
+
+  test("keeps the level given in the rows", () => {
+    const tree = createTree([row(0, "root", "a"), row(5, "a")]);
+    const node = tree.findOrThrow(byId("a"));
+
+    expect(node.level).toBe(5);
+    expect(
+      node.addChild({ data: { id: "new", name: "name of new" } }).level,
+    ).toBe(6);
   });
 
   test("ignores rows that are not reachable from the root", () => {

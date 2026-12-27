@@ -37,13 +37,29 @@ describe("Node properties", () => {
     expect([node.isLeaf, node.hasChildren]).toEqual([true, false]);
   });
 
-  test("can be converted to JSON", () => {
+  test("are included in JSON and in a copy of the node", () => {
+    const leaf = {
+      level: 2,
+      parentKey: "b",
+      data: item("b1"),
+      children: [],
+      isRoot: false,
+      hasParent: true,
+      isLeaf: true,
+      hasChildren: false,
+    };
+
     expect(JSON.parse(JSON.stringify(get("b")))).toEqual({
       level: 1,
       parentKey: "root",
       data: item("b"),
-      children: [{ level: 2, parentKey: "b", data: item("b1"), children: [] }],
+      children: [leaf],
+      isRoot: false,
+      hasParent: true,
+      isLeaf: false,
+      hasChildren: true,
     });
+    expect({ ...get("b1") }).toEqual(leaf);
   });
 });
 

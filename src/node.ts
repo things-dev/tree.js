@@ -8,6 +8,12 @@ export class Node<T extends Data> {
   parentKey: string | null;
   children: Node<T>[] = [];
   data: T;
+  isRoot: boolean;
+  hasParent: boolean;
+  /** Always follows `children`. */
+  declare readonly isLeaf: boolean;
+  /** Always follows `children`. */
+  declare readonly hasChildren: boolean;
 
   // Private fields keep these back references out of JSON.stringify and loops.
   #tree: Tree<T>;
@@ -18,36 +24,30 @@ export class Node<T extends Data> {
     tree,
     parent,
     key,
+    level,
     data,
   }: {
     tree: Tree<T>;
     parent?: Node<T>;
     key: string;
+    level: number;
     data: T;
   }) {
-    this.level = parent ? parent.level + 1 : 0;
+    this.level = level;
     this.parentKey = parent ? (parent.data[key] as string) : null;
     this.data = data;
+    this.isRoot = parent === undefined;
+    this.hasParent = !this.isRoot;
+    // Defined on the instance, not as class getters, so that they are included
+    // in JSON.stringify(node) and { ...node }.
+    Object.defineProperties(this, {
+      isLeaf: { enumerable: true, get: () => this.children.length === 0 },
+      hasChildren: { enumerable: true, get: () => this.children.length > 0 },
+    });
 
     this.#tree = tree;
     this.#parent = parent;
     this.#key = key;
-  }
-
-  get isRoot(): boolean {
-    return this.#parent === undefined;
-  }
-
-  get hasParent(): boolean {
-    return !this.isRoot;
-  }
-
-  get isLeaf(): boolean {
-    return this.children.length === 0;
-  }
-
-  get hasChildren(): boolean {
-    return !this.isLeaf;
   }
 
   /**
@@ -93,6 +93,7 @@ export class Node<T extends Data> {
       tree: this.#tree,
       parent: this,
       key: this.#key,
+      level: this.level + 1,
       data,
     });
     this.children.push(child);

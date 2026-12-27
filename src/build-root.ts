@@ -24,10 +24,10 @@ export function buildRoot<T extends Data>({
     throw new Error("Level 0 root node not found");
   }
 
-  const dataByKey = new Map<unknown, T>();
+  const rowByKey = new Map<unknown, NodeInput<T>>();
   const childKeysByKey = new Map<unknown, unknown[]>();
-  for (const { data } of nodes) {
-    dataByKey.set(data[key], omit(data, childKey));
+  for (const { level, data } of nodes) {
+    rowByKey.set(data[key], { level, data: omit(data, childKey) });
     if (data[childKey]) {
       const childKeys = childKeysByKey.get(data[key]) ?? [];
       childKeys.push(data[childKey]);
@@ -35,35 +35,38 @@ export function buildRoot<T extends Data>({
     }
   }
 
-  const dataOf = (nodeKey: unknown): T => {
-    const data = dataByKey.get(nodeKey);
-    if (!data) {
+  const rowOf = (nodeKey: unknown): NodeInput<T> => {
+    const row = rowByKey.get(nodeKey);
+    if (!row) {
       throw new Error(`Child node not found: ${String(nodeKey)}`);
     }
-    return data;
+    return row;
   };
 
   for (const childKeys of childKeysByKey.values()) {
-    childKeys.forEach(dataOf);
+    childKeys.forEach(rowOf);
   }
 
-  const root = new Node<T>({ tree, key, data: dataOf(rootRow.data[key]) });
-  const stack = [root];
+  const root = new Node<T>({ tree, key, ...rowOf(rootRow.data[key]) });
+  const stack = [{ node: root, depth: 0 }];
   // Keys from the root to the current node, to detect circular references.
   const path: unknown[] = [];
   const keysOnPath = new Set<unknown>();
-  for (let node = stack.pop(); node; node = stack.pop()) {
-    while (path.length > node.level) {
+  for (let entry = stack.pop(); entry; entry = stack.pop()) {
+    const { node: parent, depth } = entry;
+    while (path.length > depth) {
       keysOnPath.delete(path.pop());
     }
-    path.push(node.data[key]);
-    keysOnPath.add(node.data[key]);
+    path.push(parent.data[key]);
+    keysOnPath.add(parent.data[key]);
 
-    for (const nodeKey of childKeysByKey.get(node.data[key]) ?? []) {
+    for (const nodeKey of childKeysByKey.get(parent.data[key]) ?? []) {
       if (keysOnPath.has(nodeKey)) {
         throw new Error(`Circular reference detected: ${String(nodeKey)}`);
       }
-      stack.push(node.addChild({ data: dataOf(nodeKey) }));
+      const node = new Node<T>({ tree, parent, key, ...rowOf(nodeKey) });
+      parent.children.push(node);
+      stack.push({ node, depth: depth + 1 });
     }
   }
   return root;

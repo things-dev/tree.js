@@ -5,29 +5,27 @@ export class Node {
     parentKey;
     children = [];
     data;
+    isRoot;
+    hasParent;
     // Private fields keep these back references out of JSON.stringify and loops.
     #tree;
     #parent;
     #key;
-    constructor({ tree, parent, key, data, }) {
-        this.level = parent ? parent.level + 1 : 0;
+    constructor({ tree, parent, key, level, data, }) {
+        this.level = level;
         this.parentKey = parent ? parent.data[key] : null;
         this.data = data;
+        this.isRoot = parent === undefined;
+        this.hasParent = !this.isRoot;
+        // Defined on the instance, not as class getters, so that they are included
+        // in JSON.stringify(node) and { ...node }.
+        Object.defineProperties(this, {
+            isLeaf: { enumerable: true, get: () => this.children.length === 0 },
+            hasChildren: { enumerable: true, get: () => this.children.length > 0 },
+        });
         this.#tree = tree;
         this.#parent = parent;
         this.#key = key;
-    }
-    get isRoot() {
-        return this.#parent === undefined;
-    }
-    get hasParent() {
-        return !this.isRoot;
-    }
-    get isLeaf() {
-        return this.children.length === 0;
-    }
-    get hasChildren() {
-        return !this.isLeaf;
     }
     /**
      * Visits this node and its descendants, parents before children.
@@ -69,6 +67,7 @@ export class Node {
             tree: this.#tree,
             parent: this,
             key: this.#key,
+            level: this.level + 1,
             data,
         });
         this.children.push(child);
