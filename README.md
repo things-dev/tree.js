@@ -1,282 +1,188 @@
-# Tree.js
+<div align="center">
 
-Simple Model for manipulating tree structure.
-This works with both browser and server side runtime.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+  <img alt="Tree.js: flat rows in, a living tree out." src="./assets/banner-light.svg" width="100%">
+</picture>
 
-## Installation
+<br><br>
 
-```shell
-bun install @thingsinc/treejs
-```
+[![npm](https://img.shields.io/npm/v/@thingsinc/treejs?style=flat-square&color=1f7a4a)](https://www.npmjs.com/package/@thingsinc/treejs)
+![types included](https://img.shields.io/badge/types-included-3fa66a?style=flat-square)
+![zero dependencies](https://img.shields.io/badge/dependencies-0-8cc152?style=flat-square)
+[![license](https://img.shields.io/badge/license-MIT-f2b544?style=flat-square)](./LICENSE)
 
-```shell
-pnpm install @thingsinc/treejs
-```
+**Build a tree from flat rows, then search, walk and edit it.**
+
+[Install](#install) · [Quick start](#quick-start) · [API](#api) · [Contributing](#contributing)
+
+</div>
+
+---
+
+- 🌱 **Made for database rows.** Pass parent–child rows as they are. No nesting by hand.
+- 🔎 **Easy to move around.** Search from the top, or go up and down from any node.
+- 🧷 **Typed.** Your own data type is kept on every node.
+- 🪶 **Small.** No dependencies. Works in browsers, Node.js and Bun, with ESM and CommonJS.
+
+## Install
 
 ```shell
 npm install @thingsinc/treejs
 ```
 
+<details>
+<summary>pnpm, yarn, bun</summary>
+
 ```shell
+pnpm add @thingsinc/treejs
 yarn add @thingsinc/treejs
+bun add @thingsinc/treejs
 ```
 
-## Usage
+</details>
+
+## Quick start
+
+Each row holds a node and **one** of its children. A node with two children is simply two rows with the same key.
 
 ```ts
 import { TreeFactory } from "@thingsinc/treejs";
 
-// CommonJS
-// const { TreeFactory } = require("@thingsinc/treejs")
-
-const nodes = [
-  {
-    level: 0,
-    data: {
-      nodeKey: "root",
-      childNodeKey: "node1",
-      someProperty: {
-        // Set any data you want
-      },
-    },
-  },
-  {
-    level: 0,
-    data: {
-      nodeKey: "root",
-      childNodeKey: "node2",
-      someProperty: {
-        // Set any data you want
-      },
-    },
-  },
-  {
-    level: 1,
-    data: {
-      nodeKey: "node1",
-      childNodeKey: "node3",
-      someProperty: {
-        // Set any data you want
-      },
-    },
-  },
-  {
-    level: 1,
-    data: {
-      nodeKey: "node2",
-      childNodeKey: null,
-      someProperty: {
-        // Set any data you want
-      },
-    },
-  },
-  {
-    level: 2,
-    data: {
-      nodeKey: "node3",
-      childNodeKey: null,
-      someProperty: {
-        // Set any data you want
-      },
-    },
-  },
-];
-
 const tree = TreeFactory.create({
-  nodes,
-  key: "nodeKey",
-  childKey: "childNodeKey",
+  nodes: [
+    { level: 0, data: { id: "bike", childId: "frame", name: "Bike" } },
+    { level: 0, data: { id: "bike", childId: "wheel", name: "Bike" } },
+    { level: 1, data: { id: "frame", childId: null, name: "Frame" } },
+    { level: 1, data: { id: "wheel", childId: "spoke", name: "Wheel" } },
+    { level: 2, data: { id: "spoke", childId: null, name: "Spoke" } },
+  ],
+  key: "id",
+  childKey: "childId",
 });
-
-const num3Node = tree.find((node) => node.data.nodeKey === "node3");
-console.log(num3Node);
-/* output
-  Node {
-    level: 2,
-    parentKey: "node1",
-    children: [],
-    data: {
-      nodeKey: "node3",
-      someProperty: {},
-    },
-    isRoot: false,
-    isLeaf: true,
-    hasParent: true,
-    hasChildren: false,
-    move: [Function: move],
-    ...
-  }
-*/
-console.log(num3Node.getParentNode());
-/* output
-  Node {
-    level: 1,
-    parentKey: "root",
-    children: [
-      Node {
-        level: 2,
-        parentKey: "node1",
-        children: [],
-        data: [Object ...],
-        isRoot: false,
-        isLeaf: true,
-        hasParent: true,
-        hasChildren: false,
-        move: [Function: move],
-        ...
-      }
-    ],
-    data: {
-      nodeKey: "node1",
-      someProperty: {},
-    },
-    isRoot: false,
-    isLeaf: false,
-    hasParent: true,
-    hasChildren: true,
-    move: [Function: move],
-    ...
-  }
-*/
-
-console.log(num3Node.getPath("nodeKey"));
-/* output
-  root/node1/node3
-*/
-
-console.log(
-  num3Node.addChild({
-    data: { nodeKey: "node4", someProperty: {} },
-  }),
-);
-/* output
-  Node {
-    level: 3,
-    parentKey: "node3",
-    children: [],
-    data: {
-      nodeKey: "node4",
-      someProperty: {
-        someKey: 0.3392510625984465,
-      },
-    },
-    isRoot: false,
-    isLeaf: true,
-    hasParent: true,
-    hasChildren: false,
-    move: [Function: move],
-    ...
-  }
-*/
 ```
 
-## Features
+That gives you this tree:
+
+```mermaid
+graph TD
+  bike([Bike]) --> frame([Frame])
+  bike --> wheel([Wheel])
+  wheel --> spoke([Spoke])
+```
+
+Now use it:
+
+```ts
+const spoke = tree.findOrThrow((node) => node.data.id === "spoke");
+
+spoke.level; // 2
+spoke.isLeaf; // true
+spoke.getPath("name"); // "Bike/Wheel/Spoke"
+spoke.getParentNode()?.data; // { id: "wheel", name: "Wheel" }
+
+const nipple = spoke.addChild({ data: { id: "nipple", name: "Nipple" } });
+nipple.getPath("id"); // "bike/wheel/spoke/nipple"
+
+nipple.drop();
+spoke.hasChildren; // false
+```
+
+## API
+
+### `TreeFactory.create({ nodes, key, childKey })`
+
+| Option     | Description                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `nodes`    | Rows of `{ level, data }`, in any order. The first row with `level: 0` is the root.            |
+| `key`      | Property of `data` that identifies a node.                                                     |
+| `childKey` | Property of `data` that points to a child, or `null` for none. It is removed from `node.data`. |
+
+Your rows are not modified. It throws if there is no root, if a child has no row of its own, or if the rows form a loop.
 
 ### Tree
 
-#### `Tree#find`
+| Member            | Description                                       |
+| ----------------- | ------------------------------------------------- |
+| `root`            | The top node.                                     |
+| `find(fn)`        | The first matching node, or `undefined`.          |
+| `findOrThrow(fn)` | The first matching node. Throws if there is none. |
+| `findMany(fn)`    | Every matching node.                              |
+| `flat()`          | Every node as a flat array.                       |
 
-The `find()` function of Tree instances returns the first Node in the provided tree that satisfies the provided testing function. If no values satisfy the testing function, undefined is returned.
-
-#### `Tree#findOrThrow`
-
-The `findOrThrow()` function of Tree instances returns the first Node in the provided tree that satisfies the provided testing function. If no values satisfy the testing function, Error is returned.
-
-#### `Tree#findMany`
-
-The `findMany()` function of Tree instances returns the all Node in the provided tree that satisfies the provided testing function. If no values satisfy the testing function, empty array is returned.
-
-#### `Tree#flat`
-
-The `flat()` function of Tree instances returns new Array instances with the all Node up to the 0 depth.
+Nodes are always visited parents first, then children in order.
 
 ### Node
 
-#### `Node#move`
+**Properties**
 
-The `move()` function of Node instances traverses the subtree that satisfies the provided test function. The action is a function which receives the visited Node as argument. The traversal can be halted by returning false from the action.
+| Member                   | Description                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `data`                   | Your data, without `childKey`.                                                   |
+| `level`                  | The `level` of the row. Nodes added with `addChild` get the parent's level + 1.  |
+| `parentKey`              | Key of the parent, or `null` for the root.                                       |
+| `children`               | Child nodes.                                                                     |
+| `isRoot` / `hasParent`   | Whether the node is the root, or has a parent.                                   |
+| `isLeaf` / `hasChildren` | Whether the node has no children, or has some. Updated by `addChild` and `drop`. |
 
-#### `Node#findDescendantNodes`
+**Look up**
 
-The `findDescendantNodes()` function of Node instances returns the all Node in the subtree that satisfies the provided testing function.
+| Member                | Description                                              |
+| --------------------- | -------------------------------------------------------- |
+| `getParentNode()`     | The parent, or `undefined` for the root.                 |
+| `getAncestorNodes()`  | All ancestors, from the root down to the parent.         |
+| `findParentNodes(fn)` | Matching ancestors, nearest first.                       |
+| `getPath(key)`        | `data[key]` from the root to this node, joined with `/`. |
+| `getTree()`           | The tree this node belongs to.                           |
 
-#### `Node#findParentNodes`
+**Look down**
 
-The `findParentNodes()` function of Node instances returns the all Node in the parent tree that satisfies the provided testing function.
+| Member                    | Description                                                       |
+| ------------------------- | ----------------------------------------------------------------- |
+| `findDescendantNodes(fn)` | Matching nodes below this one.                                    |
+| `move(fn)`                | Visits this node and everything below it. Return `false` to stop. |
 
-#### `Node#addChild`
+**Edit**
 
-The `addChild()` function of Node instances add the given node as child of this one and return the child node.
+| Member               | Description                                              |
+| -------------------- | -------------------------------------------------------- |
+| `addChild({ data })` | Adds a child and returns it.                             |
+| `drop()`             | Removes this node and everything below it from the tree. |
 
-#### `Node#drop`
+### Types
 
-The `drop()` function of Node instances drop the subtree starting at this node.
-
-#### `Node#getParentNode`
-
-The `getParentNode()` function of Node instances return the parent Node.
-
-#### `Node#getAncestorNodes`
-
-The `getAncestorNodes()` function of Node instances returns the all parent Node.
-
-#### `Node#getPath`
-
-The `getPath(key)` function of Node instances returns a list of nodes up to the current node in path format with the given key.
+`Tree<T>` and `Node<T>` are exported for your own signatures. `T` is your data without `childKey`.
 
 ```ts
-root: {
- level: 0,
- data: {
-   key: 'level0Node'
- },
- children: [
-   {
-     level: 1,
-     data: {
-       key: 'level1Node'
-     },
-     children: [
-       {
-          level: 2,
-          data: {
-            key: 'level2Node'
-          },
-          children: []
-       }
-     ]
-   }
- ]
-}
+import type { Node, Tree } from "@thingsinc/treejs";
 
-// current node is level2
-level2Node.getPath('key') // -> level0Node/level1Node/level2Node
+type Part = { id: string; name: string };
+
+const label = (node: Node<Part>) => `${node.data.name} (${node.level})`;
+const partCount = (tree: Tree<Part>) => tree.flat().length;
 ```
 
-#### `Node#getTree`
+## Contributing
 
-The `getTree()` function of Node instances returns Tree instance.
-This function for referencing tree instances from each node. Not each node holds a reference to a tree instance.
-
-## Contribution
-
-### Setup
-
-1. Install [bun.sh](https://bun.sh/). This repository supports the use of asdf. (.tool-versions)
-2. `$ bun install`
-
-### Test
+You need [Bun](https://bun.sh/). The version is in `.tool-versions`, so [asdf](https://asdf-vm.com/) can install it for you.
 
 ```shell
-bun test
+bun install
+bun test    # run the tests
+bun check   # check types
+bun lint    # find problems
+bun fmt     # format the code
 ```
 
-### Release
+<details>
+<summary>Release</summary>
 
-1. `bun run build`
-2. `git commit`
+1. `bun run build`, then `bun run check:package`
+2. Commit `dist`
 3. `bun run release`
+
+</details>
 
 ## License
 
-MIT License
+[MIT](./LICENSE) © Yuki Shimizu

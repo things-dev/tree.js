@@ -1,33 +1,26 @@
-import { type Data, Tree } from "./tree";
+import { Tree } from "./tree.js";
+import type { Data, NodeInput } from "./types.js";
 
-/*
- *  Bridge to reference a Tree from a specific Node.
- *  If every node has a tree, the data will be more than necessary.
+/**
+ * Always empty. Trees used to be registered here and had to be deleted by hand,
+ * but nodes now reference their tree directly, so there is nothing to clean up.
+ *
+ * @deprecated Will be removed in a future release.
  */
 export const treeMap = new Map<string, unknown>();
 
 export const TreeFactory = {
-  create<T extends Data, K extends keyof T>({
+  create<T extends Data, K extends keyof T & string>({
     nodes,
     key,
     childKey,
   }: {
-    nodes: { level: number; data: T }[];
+    nodes: NodeInput<T>[];
+    /** Property that identifies a node. */
     key: string;
+    /** Property that points to the key of a child. It is removed from `data`. */
     childKey: K;
-  }) {
-    if (typeof childKey !== "string") {
-      throw new Error("childKey must be a string");
-    }
-    // Because a node can have multiple children, omit the childKey that specifies only one.
-    const tree = new Tree<Omit<T, K>>({
-      nodes,
-      key,
-      childKey,
-    });
-    if (!treeMap.has(tree.treeId)) {
-      treeMap.set(tree.treeId, tree);
-    }
-    return tree;
+  }): Tree<Omit<T, K>> {
+    return new Tree<Omit<T, K>>({ nodes, key, childKey });
   },
 };

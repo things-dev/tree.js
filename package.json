@@ -1,21 +1,21 @@
 {
   "name": "@thingsinc/treejs",
   "version": "0.2.6",
-  "description": "Simple Model for manipulating tree structure.",
+  "description": "Build a tree from flat rows, then search, walk and edit it.",
   "keywords": [
-    "tree",
-    "treemodel",
+    "hierarchy",
     "javascript",
     "node",
-    "hierarchy",
-    "structure"
+    "structure",
+    "tree",
+    "treemodel"
   ],
   "license": "MIT",
   "author": "Yuki Shimizu",
-  "sideEffects": false,
-  "main": "./dist/cjs/index.js",
-  "module": "./dist/esm/index.js",
-  "types": "./dist/esm/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/things-dev/tree.js.git"
+  },
   "files": [
     "dist",
     "package.json",
@@ -23,32 +23,42 @@
     "README.md",
     "src"
   ],
-  "scripts": {
-    "build": "rm -rf dist && bun run build:cjs && bun run build:esm",
-    "build:cjs": "tsc -p tsconfig.cjs.json",
-    "build:esm": "tsc -p tsconfig.esm.json",
-    "check": "bun run typecheck && biome check ./src",
-    "check:fix": "biome check ./src",
-    "format": "biome format ./src --write",
-    "lint": "biome lint ./src",
-    "lint:fix": "biome lint --apply-unsafe ./src",
-    "release": "np --no-tests",
-    "typecheck": "bun run typecheck:esm && bun run typecheck:cjs",
-    "typecheck:cjs": "tsc --pretty --noEmit -p tsconfig.cjs.json",
-    "typecheck:esm": "tsc --pretty --noEmit -p tsconfig.esm.json"
-  },
-  "dependencies": {
-    "uuid": "^14.0.0"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^1.6.4",
-    "@types/bun": "^1.0.12",
-    "lefthook": "^1.6.8",
-    "np": "^10.0.2",
-    "sort-package-json": "^2.10.0",
-    "typescript": "^5.4.4"
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./dist/cjs": "./dist/cjs/index.js",
+    "./dist/esm": "./dist/esm/index.js",
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*": "./dist/*.js",
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && bun run build:esm && bun run build:cjs",
+    "build:cjs": "tsc -p tsconfig.cjs.json && echo '{ \"type\": \"commonjs\" }' > dist/cjs/package.json",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "check:package": "node scripts/check-package.mjs",
+    "release": "np --no-tests"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "lefthook": "^2.3.3",
+    "np": "^12.1.1",
+    "typescript": "^7.1.2"
   }
 }

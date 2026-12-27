@@ -1,19 +1,14 @@
-import { Tree } from "./tree";
+import { Tree } from "./tree.js";
+/**
+ * Always empty. Trees used to be registered here and had to be deleted by hand,
+ * but nodes now reference their tree directly, so there is nothing to clean up.
+ *
+ * @deprecated Will be removed in a future release.
+ */
 export const treeMap = new Map();
 export const TreeFactory = {
     create({ nodes, key, childKey, }) {
-        if (typeof childKey !== "string") {
-            throw new Error("childKey must be a string");
-        }
-        const tree = new Tree({
-            nodes,
-            key,
-            childKey,
-        });
-        if (!treeMap.has(tree.treeId)) {
-            treeMap.set(tree.treeId, tree);
-        }
-        return tree;
+        return new Tree({ nodes, key, childKey });
     },
 };
 //# sourceMappingURL=tree.factory.js.map

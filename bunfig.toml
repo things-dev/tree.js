@@ -1,0 +1,13 @@
+[fmt]
+ignorePatterns = ["dist/"]
+sortImports = true
+sortPackageJson = true
+
+[lint]
+ignorePatterns = ["dist/"]
+typeAware = true
+
+[lint.rules]
+"eqeqeq" = "error"
+"prefer-template" = "warn"
+"@typescript-eslint/no-non-null-assertion" = "warn"

@@ -1,12 +1,18 @@
-import { type Data, Tree } from "./tree";
+import { Tree } from "./tree.js";
+import type { Data, NodeInput } from "./types.js";
+/**
+ * Always empty. Trees used to be registered here and had to be deleted by hand,
+ * but nodes now reference their tree directly, so there is nothing to clean up.
+ *
+ * @deprecated Will be removed in a future release.
+ */
 export declare const treeMap: Map<string, unknown>;
 export declare const TreeFactory: {
-    create<T extends Data, K extends keyof T>({ nodes, key, childKey, }: {
-        nodes: {
-            level: number;
-            data: T;
-        }[];
+    create<T extends Data, K extends keyof T & string>({ nodes, key, childKey, }: {
+        nodes: NodeInput<T>[];
+        /** Property that identifies a node. */
         key: string;
+        /** Property that points to the key of a child. It is removed from `data`. */
         childKey: K;
     }): Tree<Omit<T, K>>;
 };

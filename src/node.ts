@@ -1,154 +1,133 @@
-import { treeMap } from "./tree.factory";
-
-import type { Data, TreeType } from "./tree";
+import type { Tree } from "./tree.js";
+import type { Data } from "./types.js";
 
 export class Node<T extends Data> {
-  level: number; // root is 0
+  /** Depth in the tree. The root is `0`. */
+  level: number;
+  /** Key of the parent node, or `null` for the root. */
   parentKey: string | null;
-  children: Node<T>[];
+  children: Node<T>[] = [];
   data: T;
   isRoot: boolean;
-  isLeaf: boolean;
+  /** Kept up to date by `addChild` and `drop`. */
+  isLeaf = true;
   hasParent: boolean;
-  hasChildren: boolean;
+  /** Kept up to date by `addChild` and `drop`. */
+  hasChildren = false;
 
-  #treeId: string;
-  #ancestorPath: string;
+  // Private fields keep these back references out of JSON.stringify and loops.
+  #tree: Tree<T>;
+  #parent: Node<T> | undefined;
   #key: string;
-  #childKey: string;
 
   constructor({
-    treeId,
-    ancestorPath,
+    tree,
+    parent,
     key,
-    childKey,
-    level,
-    parentKey,
-    children,
     data,
   }: {
-    treeId: string;
-    ancestorPath: string;
+    tree: Tree<T>;
+    parent?: Node<T>;
     key: string;
-    childKey: string;
-    level: number;
-    parentKey: string | null;
-    children: Node<T>[];
     data: T;
   }) {
-    this.level = level;
-    this.parentKey = parentKey;
-    this.children = children;
+    this.level = parent ? parent.level + 1 : 0;
+    this.parentKey = parent ? (parent.data[key] as string) : null;
     this.data = data;
-    this.isRoot = !this.parentKey;
-    this.isLeaf = this.children.length === 0;
+    this.isRoot = parent === undefined;
     this.hasParent = !this.isRoot;
-    this.hasChildren = !this.isLeaf;
 
-    this.#treeId = treeId;
-    this.#ancestorPath = ancestorPath;
+    this.#tree = tree;
+    this.#parent = parent;
     this.#key = key;
-    this.#childKey = childKey;
   }
 
+  /**
+   * Visits this node and its descendants, parents before children.
+   * Return `false` from `fn` to stop the whole traversal.
+   *
+   * @returns `false` if the traversal was stopped, otherwise `true`.
+   */
   move(fn: (node: Node<T>) => boolean): boolean {
-    const isContinue = !!fn(this);
-
-    for (const child of this.children) {
-      const isChildContinue = child.move(fn);
-      if (!isChildContinue) {
+    // An explicit stack, so that a very deep tree does not overflow the call stack.
+    const stack: Node<T>[] = [this];
+    for (let node = stack.pop(); node; node = stack.pop()) {
+      if (!fn(node)) {
         return false;
       }
-    }
-    if (!isContinue) {
-      return false;
+      for (const child of [...node.children].reverse()) {
+        stack.push(child);
+      }
     }
     return true;
   }
 
+  /** Returns every matching node below this one. This node itself is not tested. */
   findDescendantNodes(fn: (node: Node<T>) => boolean): Node<T>[] {
     const results: Node<T>[] = [];
-    for (const child of this.children) {
-      const isContinue = fn(child);
-      if (isContinue) {
-        results.push(child);
+    this.move((node) => {
+      if (node !== this && fn(node)) {
+        results.push(node);
       }
-      const childDescendants = child.findDescendantNodes(fn);
-      results.push(...childDescendants);
-    }
+      return true;
+    });
     return results;
   }
 
+  /** Returns every matching ancestor, from the parent up to the root. */
   findParentNodes(fn: (node: Node<T>) => boolean): Node<T>[] {
-    const parentNodes: Node<T>[] = [];
-    let parentNode = this.getParentNode();
-    while (parentNode) {
-      const isContinue = fn(parentNode);
-      if (isContinue) {
-        parentNodes.push(parentNode);
-      }
-      parentNode = parentNode.getParentNode();
-    }
-    return parentNodes;
+    return this.getAncestorNodes().reverse().filter(fn);
   }
 
+  /** Appends a child to this node and returns the child. */
   addChild({ data }: { data: T }): Node<T> {
-    const newChildNode = new Node<T>({
-      treeId: this.#treeId,
-      ancestorPath: `${this.#ancestorPath}/${data[this.#key]}`,
+    const child = new Node<T>({
+      tree: this.#tree,
+      parent: this,
       key: this.#key,
-      childKey: this.#childKey,
-      level: this.level + 1,
-      parentKey: this.data[this.#key] as string,
-      children: [],
       data,
     });
-    this.children.push(newChildNode);
-    return newChildNode;
+    this.children.push(child);
+    this.#updateChildFlags();
+    return child;
   }
 
+  /** Removes this node, and everything below it, from its parent. Does nothing on the root. */
   drop(): void {
-    const parentNode = this.getParentNode();
-    if (parentNode) {
-      const index = parentNode.children.indexOf(this);
-      parentNode.children.splice(index, 1);
+    const parent = this.#parent;
+    const index = parent?.children.indexOf(this) ?? -1;
+    if (parent && index !== -1) {
+      parent.children.splice(index, 1);
+      parent.#updateChildFlags();
     }
   }
 
   getParentNode(): Node<T> | undefined {
-    const tree = this.getTree();
-    const parentNode = tree.find(
-      (node) =>
-        node.data[this.#key] === this.parentKey &&
-        this.#ancestorPath.includes(node.#ancestorPath),
-    );
-    return parentNode;
+    return this.#parent;
   }
 
+  /** Returns all ancestors, from the root down to the parent. */
   getAncestorNodes(): Node<T>[] {
     const ancestors: Node<T>[] = [];
-    let ancestor = this.getParentNode();
-    while (ancestor) {
-      ancestors.unshift(ancestor);
-      ancestor = ancestor.getParentNode();
+    for (let node = this.#parent; node; node = node.#parent) {
+      ancestors.push(node);
     }
-    return ancestors;
+    return ancestors.reverse();
   }
 
+  /** Joins `data[key]` of every node from the root to this one with `/`. */
   getPath(key: keyof T): string {
-    const ancestors = this.getAncestorNodes();
-    return `${ancestors.map((ancestor) => ancestor.data[key]).join("/")}/${
-      this.data[key]
-    }`;
+    return [...this.getAncestorNodes(), this]
+      .map((node) => node.data[key])
+      .join("/");
   }
 
-  getTree(): TreeType<T> {
-    if (treeMap.size === 0) {
-      throw new Error(
-        "If you do not create a tree instance via TreeFactory, you cannot reference it from the getTree function of a Node instance. if you do not use TreeFactory, manage references to the tree instance on your own.",
-      );
-    }
-    const tree = treeMap.get(this.#treeId) as TreeType<T>;
-    return tree;
+  getTree(): Tree<T> {
+    return this.#tree;
+  }
+
+  #updateChildFlags(): void {
+    this.hasChildren = this.children.length > 0;
+    this.isLeaf = !this.hasChildren;
   }
 }

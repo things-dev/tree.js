@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Tree.js: flat rows in, a living tree out">
+<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#d9e2d3"/></pattern></defs>
+<rect width="1200" height="360" rx="20" fill="#f6f8f4"/><rect width="1200" height="360" rx="20" fill="url(#d)"/>
+<g fill="none" stroke="#a9bfa3" stroke-width="3" stroke-linecap="round">
+<path d="M850 64C850 107 740 107 740 150"/>
+<path d="M850 64C850 107 960 107 960 150"/>
+<path d="M740 150C740 191 680 191 680 232"/>
+<path d="M740 150C740 191 800 191 800 232"/>
+<path d="M960 150C960 191 900 191 900 232"/>
+<path d="M960 150C960 191 1020 191 1020 232"/>
+<path d="M680 232C680 266 640 266 640 300"/>
+<path d="M680 232C680 266 720 266 720 300"/>
+<path d="M900 232C900 266 860 266 860 300"/>
+<path d="M1020 232C1020 266 1060 266 1060 300"/>
+</g>
+<circle cx="850" cy="64" r="17" fill="#1f7a4a" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="740" cy="150" r="13" fill="#3fa66a" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="960" cy="150" r="13" fill="#3fa66a" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="680" cy="232" r="10" fill="#8cc152" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="800" cy="232" r="10" fill="#8cc152" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="900" cy="232" r="10" fill="#8cc152" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="1020" cy="232" r="10" fill="#8cc152" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="640" cy="300" r="7" fill="#f2b544" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="720" cy="300" r="7" fill="#f2b544" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="860" cy="300" r="7" fill="#f2b544" stroke="#f6f8f4" stroke-width="5"/>
+<circle cx="1060" cy="300" r="7" fill="#f2b544" stroke="#f6f8f4" stroke-width="5"/>
+<text x="80" y="172" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="-3" fill="#16301f">Tree<tspan fill="#1f7a4a">.js</tspan></text>
+<text x="84" y="222" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="27" fill="#55705c">Flat rows in, a living tree out.</text>
+</svg>
